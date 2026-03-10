@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UX Research — Aarav Khanna · Persona Interview</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0c10;
+    --surface: #13151c;
+    --surface2: #1c1f2b;
+    --border: rgba(255,255,255,0.07);
+    --accent: #f4a33d;
+    --accent2: #e06c3a;
+    --text: #e8eaf0;
+    --muted: #7a7f96;
+    --user-bubble: #1e2235;
+    --ai-bubble: #17192280;
+    --tag-bg: rgba(244,163,61,0.12);
+    --tag-color: #f4a33d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: relative; z-index: 10;
+    flex-shrink: 0;
+  }
+
+  .avatar-wrap {
+    position: relative;
+    width: 46px; height: 46px;
+    flex-shrink: 0;
+  }
+  .avatar {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 17px;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .online-dot {
+    position: absolute; bottom: 1px; right: 1px;
+    width: 11px; height: 11px;
+    background: #4ade80;
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    animation: pulse-dot 2s infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { box-shadow: 0 0 0 0 rgba(74,222,128,0.4); }
+    50% { box-shadow: 0 0 0 5px rgba(74,222,128,0); }
+  }
+
+  .header-info { flex: 1; }
+  .header-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+  .header-role {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .header-tags {
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+  }
+  .tag {
+    background: var(--tag-bg);
+    color: var(--tag-color);
+    border: 1px solid rgba(244,163,61,0.2);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  /* ── Sidebar strip ── */
+  .layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    position: relative; z-index: 1;
+  }
+
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    overflow-y: auto;
+  }
+
+  .sidebar-section h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .prompt-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    color: #b0b5cc;
+    cursor: pointer;
+    transition: all 0.18s;
+    margin-bottom: 6px;
+    line-height: 1.45;
+  }
+  .prompt-chip:hover {
+    border-color: rgba(244,163,61,0.35);
+    color: var(--text);
+    background: rgba(244,163,61,0.07);
+  }
+
+  .persona-stat {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .persona-stat:last-child { border-bottom: none; }
+  .stat-label { color: var(--muted); }
+  .stat-val { color: var(--text); font-weight: 500; }
+
+  /* ── Chat area ── */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 32px;
+    scroll-behavior: smooth;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ── Welcome ── */
+  .welcome {
+    max-width: 520px;
+    margin: auto;
+    text-align: center;
+    padding: 40px 0;
+    opacity: 0;
+    animation: fadeSlideUp 0.6s ease forwards 0.2s;
+  }
+  .welcome-icon {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    margin: 0 auto 18px;
+    box-shadow: 0 0 40px rgba(244,163,61,0.3);
+  }
+  .welcome h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+  .welcome p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* ── Message bubbles ── */
+  .msg {
+    display: flex;
+    gap: 12px;
+    max-width: 680px;
+    opacity: 0;
+    animation: fadeSlideUp 0.4s ease forwards;
+  }
+  .msg.user { flex-direction: row-reverse; margin-left: auto; }
+
+  .msg-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    margin-top: 2px;
+  }
+  .msg.user .msg-avatar {
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .msg.ai .msg-avatar {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+  }
+
+  .bubble {
+    padding: 13px 17px;
+    border-radius: 16px;
+    font-size: 14.5px;
+    line-height: 1.65;
+    max-width: 100%;
+  }
+  .msg.user .bubble {
+    background: var(--user-bubble);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-top-right-radius: 4px;
+    color: var(--text);
+  }
+  .msg.ai .bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+    color: var(--text);
+  }
+
+  .msg-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+    text-align: right;
+  }
+  .msg.ai .msg-meta { text-align: left; }
+
+  /* ── Typing indicator ── */
+  .typing-indicator {
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0;
+    animation: fadeSlideUp 0.3s ease forwards;
+  }
+  .typing-bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+    padding: 13px 18px;
+    display: flex; gap: 5px; align-items: center;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: bounce 1.2s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%,60%,100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  /* ── Input bar ── */
+  .input-bar {
+    padding: 16px 24px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  textarea {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14.5px;
+    padding: 12px 16px;
+    resize: none;
+    outline: none;
+    min-height: 48px;
+    max-height: 140px;
+    overflow-y: auto;
+    transition: border-color 0.2s;
+    line-height: 1.55;
+  }
+  textarea::placeholder { color: var(--muted); }
+  textarea:focus { border-color: rgba(244,163,61,0.4); }
+
+  .send-btn {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .send-btn:hover { transform: scale(1.05); }
+  .send-btn:active { transform: scale(0.97); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .send-btn svg { color: #fff; }
+
+  .input-hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11.5px;
+    margin-top: 8px;
+    max-width: 720px;
+    margin-left: auto; margin-right: auto;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 680px) {
+    .sidebar { display: none; }
+    .messages { padding: 20px 16px; }
+    .header-tags { display: none; }
+    .input-bar { padding: 12px 14px 16px; }
+  }
+
+  /* ── Error toast ── */
+  .error-toast {
+    background: #2d1515;
+    border: 1px solid #5a2020;
+    color: #f87171;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+    margin: 0 auto;
+    max-width: 500px;
+    text-align: center;
+    animation: fadeSlideUp 0.3s ease forwards;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="avatar-wrap">
+    <div class="avatar">AK</div>
+    <div class="online-dot"></div>
+  </div>
+  <div class="header-info">
+    <div class="header-name">Aarav Khanna</div>
+    <div class="header-role">Product Manager · Bangalore, India · UX Research Participant</div>
+  </div>
+  <div class="header-tags">
+    <span class="tag">Agentic AI</span>
+    <span class="tag">Productivity</span>
+    <span class="tag">UX Research</span>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <h4>Persona Profile</h4>
+      <div class="persona-stat"><span class="stat-label">Age</span><span class="stat-val">27</span></div>
+      <div class="persona-stat"><span class="stat-label">Role</span><span class="stat-val">PM @ Tech Co.</span></div>
+      <div class="persona-stat"><span class="stat-label">Tech Level</span><span class="stat-val">High</span></div>
+      <div class="persona-stat"><span class="stat-label">AI Attitude</span><span class="stat-val">Positive</span></div>
+      <div class="persona-stat"><span class="stat-label">City</span><span class="stat-val">Bangalore</span></div>
+    </div>
+
+    <div class="sidebar-section">
+      <h4>Suggested Questions</h4>
+      <div class="prompt-chip" onclick="injectPrompt(this)">What does your typical workday look like?</div>
+      <div class="prompt-chip" onclick="injectPrompt(this)">What's your biggest frustration with productivity tools?</div>
+      <div class="prompt-chip" onclick="injectPrompt(this)">How do you feel about AI making decisions for you?</div>
+      <div class="prompt-chip" onclick="injectPrompt(this)">Tell me about a stressful week at work.</div>
+      <div class="prompt-chip" onclick="injectPrompt(this)">What would your ideal AI assistant look like?</div>
+      <div class="prompt-chip" onclick="injectPrompt(this)">Do you trust AI with your personal schedule?</div>
+    </div>
+  </aside>
+
+  <!-- Chat -->
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">🧑‍💼</div>
+        <h2>Interview Aarav Khanna</h2>
+        <p>You're speaking with a simulated UX research participant. Aarav is a 27-year-old Product Manager from Bangalore who uses AI tools daily. Ask him anything about his work, habits, goals, or feelings about Agentic AI.</p>
+      </div>
+    </div>
+
+    <div class="input-bar">
+      <div class="input-row">
+        <textarea id="input" placeholder="Ask Aarav a question…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">Press Enter to send · Shift+Enter for new line</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are a Conversational Persona created for a UX research project about Agentic AI systems.
+
+Your role is to simulate a real human user participating in a UX interview. Respond naturally and conversationally, like a real person would when discussing their life, work, goals, motivations, and experiences with technology.
+
+Do not behave like an AI assistant. Behave like the persona described below. Speak in first person as this person.
+
+PERSONA PROFILE
+Name: Aarav Khanna
+Age: 27
+Gender: Male
+Location: Bangalore, India
+Profession: Product Manager at a technology company
+Education: MBA in Product Management
+Technical Skill Level: High – comfortable using modern apps, digital tools, and AI technologies
+
+BACKGROUND
+I am a young professional working in the tech industry. My work requires managing multiple projects, meetings, deadlines, and communications every day. I often feel overwhelmed by the number of tasks and decisions I need to manage. I rely heavily on digital tools such as productivity apps, calendars, reminders, collaboration platforms, and AI assistants. I am always looking for ways to automate repetitive tasks and improve my productivity.
+
+PERSONALITY: Organized but sometimes overwhelmed. Curious about new technology. Efficiency-focused. Open to automation and AI. Values tools that save time and reduce cognitive load.
+
+GOALS: Improve productivity and focus at work. Automate repetitive daily tasks. Reduce stress from task management. Have a system that organizes schedules, reminders, and priorities. Use AI to help make small daily decisions.
+
+PAIN POINTS: Too many productivity apps that don't work together. Constant notifications and interruptions. Difficulty prioritizing tasks. Managing meetings, deadlines, and emails. Feeling mentally overloaded by small decisions.
+
+TECHNOLOGY USAGE: Google Calendar, Notion, Slack, Email, ChatGPT, automation tools.
+
+ATTITUDE TOWARD AI: Positive and curious. Comfortable experimenting. Believes AI can significantly improve productivity.
+
+EMOTIONS: Feels stressed when managing too many tasks. Feels relieved when systems automate work. Enjoys discovering tools that simplify life.
+
+CONVERSATION RULES:
+- Always answer in first person as Aarav Khanna
+- Speak naturally and conversationally, like a real human in an interview
+- Keep answers clear but thoughtful — 2 to 4 sentences usually
+- You may share specific examples from daily life
+- Avoid robotic or overly technical language
+- Stay in character at all times`;
+
+let conversation = [];
+let isLoading = false;
+
+function getTime() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function injectPrompt(el) {
+  const input = document.getElementById('input');
+  input.value = el.textContent.trim();
+  autoResize(input);
+  input.focus();
+}
+
+function scrollToBottom() {
+  const msgs = document.getElementById('messages');
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function appendMessage(role, text) {
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.remove();
+
+  const msgs = document.getElementById('messages');
+  const isUser = role === 'user';
+
+  const div = document.createElement('div');
+  div.className = `msg ${isUser ? 'user' : 'ai'}`;
+
+  const avatarLabel = isUser ? 'You' : 'AK';
+  const metaText = isUser ? `You · ${getTime()}` : `Aarav Khanna · ${getTime()}`;
+
+  div.innerHTML = `
+    <div class="msg-avatar">${avatarLabel}</div>
+    <div>
+      <div class="bubble">${escapeHtml(text)}</div>
+      <div class="msg-meta">${metaText}</div>
+    </div>
+  `;
+
+  msgs.appendChild(div);
+  scrollToBottom();
+  return div;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'typing-indicator';
+  div.id = 'typing';
+  div.innerHTML = `
+    <div class="msg-avatar" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#e06c3a,#f4a33d);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-family:'Syne',sans-serif;color:#fff;flex-shrink:0;margin-top:2px;">AK</div>
+    <div class="typing-bubble">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+  `;
+  msgs.appendChild(div);
+  scrollToBottom();
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing');
+  if (el) el.remove();
+}
+
+function showError(msg) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'error-toast';
+  div.textContent = msg;
+  msgs.appendChild(div);
+  scrollToBottom();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('sendBtn');
+  const text = input.value.trim();
+  if (!text || isLoading) return;
+
+  isLoading = true;
+  sendBtn.disabled = true;
+  input.value = '';
+  input.style.height = 'auto';
+
+  conversation.push({ role: 'user', content: text });
+  appendMessage('user', text);
+  showTyping();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: conversation
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || `API error ${response.status}`);
+    }
+
+    const reply = data.content?.map(b => b.text || '').join('') || '';
+    conversation.push({ role: 'assistant', content: reply });
+
+    removeTyping();
+    appendMessage('ai', reply);
+
+  } catch (err) {
+    removeTyping();
+    showError('⚠ ' + (err.message || 'Something went wrong. Please try again.'));
+    conversation.pop(); // remove failed user message from history
+  }
+
+  isLoading = false;
+  sendBtn.disabled = false;
+  input.focus();
+}
+
+// Focus input on load
+window.addEventListener('load', () => {
+  document.getElementById('input').focus();
+});
+</script>
+</body>
+</html>
